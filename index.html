@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Football Edit Maker | אדיטי כדורגל מסונכרנים לביט עם Claude</title>
+<meta name="description" content="סקיל ל-Claude שמרכיב אדיט כדורגל אנכי (9:16) מקליפים ושיר: חיתוכים על הביט, זום פאנץ', פלאשים והאטות. מוכן לטיקטוק, Reels ו-Shorts.">
+<meta property="og:title" content="Football Edit Maker - אדיטי כדורגל עם Claude">
+<meta property="og:description" content="מעלים קליפים ושיר, מקבלים אדיט 9:16 מסונכרן לביט.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#06120b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Rubik:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06120b; --bg2:#0b1d12; --card:#0f2617; --line:#1c3d28;
+  --lime:#c6ff3d; --lime-d:#9ad61a; --white:#f4fbef; --mut:#8fae98; --flash:#fff;
+  --r:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{font-family:'Heebo',system-ui,sans-serif;background:var(--bg);color:var(--white);line-height:1.65;overflow-x:hidden}
+h1,h2,h3{font-family:'Rubik','Heebo',sans-serif;line-height:1.1;letter-spacing:-.01em}
+a{color:inherit}
+.wrap{max-width:1100px;margin-inline:auto;padding-inline:20px}
+section{padding-block:72px}
+.eyebrow{display:inline-block;font-family:'Rubik';font-weight:600;font-size:.85rem;color:var(--lime);letter-spacing:.08em;margin-bottom:12px}
+h2{font-size:clamp(1.9rem,5vw,3rem);font-weight:900;margin-bottom:14px}
+.sub{color:var(--mut);font-size:1.1rem;max-width:56ch}
+
+/* pitch lines background */
+.pitch{position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:
+   radial-gradient(circle at 50% 50%,transparent 0 118px,var(--line) 119px 121px,transparent 122px),
+   linear-gradient(var(--line),var(--line)) center/2px 100% no-repeat;
+  mask-image:radial-gradient(ellipse at 30% 40%,#000 0,transparent 70%);
+  -webkit-mask-image:radial-gradient(ellipse at 30% 40%,#000 0,transparent 70%)}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:rgba(6,18,11,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{font-family:'Rubik';font-weight:900;font-size:1.1rem;text-decoration:none}
+.logo b{color:var(--lime)}
+nav ul{display:flex;gap:22px;list-style:none}
+nav ul a{text-decoration:none;color:var(--mut);font-size:.95rem}
+nav ul a:hover,nav ul a:focus-visible{color:var(--lime)}
+@media(max-width:700px){nav ul{display:none}}
+
+.btn{display:inline-flex;align-items:center;gap:8px;font-family:'Rubik';font-weight:800;font-size:1rem;padding:14px 26px;border-radius:999px;border:2px solid var(--lime);background:var(--lime);color:#06120b;text-decoration:none;cursor:pointer;transition:transform .15s,background .15s}
+.btn:hover{transform:translateY(-2px);background:#d8ff74}
+.btn.ghost{background:transparent;color:var(--lime)}
+.btn.ghost:hover{background:rgba(198,255,61,.1)}
+.btn[aria-disabled=true]{opacity:.55;cursor:not-allowed;transform:none}
+:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+
+/* hero */
+.hero{position:relative;padding-block:56px 40px;overflow:hidden}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+.hero h1{font-size:clamp(2.4rem,7vw,4.6rem);font-weight:900}
+.hero h1 em{font-style:normal;color:var(--lime)}
+.hero p.lead{margin-block:20px 28px;font-size:1.2rem;color:#cfe3d3;max-width:46ch}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:26px}
+.chip{border:1px solid var(--line);background:var(--bg2);color:var(--mut);padding:5px 13px;border-radius:999px;font-size:.85rem}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr}.phone-wrap{order:-1}}
+
+/* phone */
+.phone-wrap{display:flex;justify-content:center}
+.phone{position:relative;width:min(260px,70vw);aspect-ratio:9/16;border-radius:30px;border:3px solid var(--lime);background:#000;overflow:hidden;box-shadow:0 0 0 8px var(--bg2),0 30px 80px rgba(198,255,61,.18)}
+.scene{position:absolute;inset:0;display:grid;place-items:center;transition:transform .12s ease-out}
+.scene .big{font-family:'Rubik';font-weight:900;font-size:3.4rem;color:rgba(255,255,255,.92);text-shadow:0 4px 30px rgba(0,0,0,.5)}
+.scene .tag{position:absolute;bottom:18px;inset-inline:0;text-align:center;font-size:.8rem;letter-spacing:.15em;color:rgba(255,255,255,.7)}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.phone.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translate(0)}20%{transform:translate(-4px,3px)}40%{transform:translate(4px,-3px)}60%{transform:translate(-3px,-2px)}80%{transform:translate(3px,2px)}}
+.vignette{position:absolute;inset:0;box-shadow:inset 0 0 70px rgba(0,0,0,.65);pointer-events:none}
+.notch{position:absolute;top:8px;left:50%;translate:-50% 0;width:70px;height:6px;border-radius:9px;background:#111;z-index:2}
+
+/* timeline */
+.tl{margin-top:34px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.tl-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;font-size:.9rem;color:var(--mut)}
+.tl-head b{color:var(--lime);font-family:'Rubik'}
+.tl-canvas{position:relative;height:120px;direction:ltr}
+.tl-canvas canvas{width:100%;height:100%;display:block}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:.85rem;color:var(--mut)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px;vertical-align:middle}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:36px;counter-reset:s}
+.step{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px;position:relative}
+.step::before{counter-increment:s;content:counter(s);font-family:'Rubik';font-weight:900;font-size:3rem;color:var(--lime);opacity:.9;display:block;line-height:1;margin-bottom:10px}
+.step h3{font-size:1.2rem;margin-bottom:8px}
+.step p{color:var(--mut);font-size:.97rem}
+code,.mono{font-family:ui-monospace,Consolas,monospace;direction:ltr;unicode-bidi:embed;font-size:.85em;background:#06120b;border:1px solid var(--line);padding:1px 7px;border-radius:6px;color:var(--lime)}
+
+/* effects */
+.fx{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:36px}
+.fx-card{background:linear-gradient(160deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.fx-card .ic{font-size:1.8rem;margin-bottom:8px}
+.fx-card h3{font-size:1.15rem;margin-bottom:6px}
+.fx-card p{color:var(--mut);font-size:.95rem}
+
+/* io */
+.io{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:36px}
+@media(max-width:760px){.io{grid-template-columns:1fr}}
+.io>div{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px}
+.io h3{margin-bottom:12px;font-size:1.3rem}
+.io ul{list-style:none;display:grid;gap:8px}
+.io li{padding-inline-start:26px;position:relative;color:#cfe3d3}
+.io li::before{content:"✓";position:absolute;inset-inline-start:0;color:var(--lime);font-weight:900}
+
+/* prompt box */
+.prompt{margin-top:36px;background:#000;border:1px solid var(--line);border-radius:var(--r);padding:22px;position:relative}
+.prompt small{color:var(--mut);display:block;margin-bottom:8px}
+.prompt p{font-size:1.1rem}
+.copy{position:absolute;top:14px;inset-inline-end:14px;background:var(--bg2);border:1px solid var(--line);color:var(--lime);border-radius:999px;padding:6px 14px;font:600 .85rem 'Heebo';cursor:pointer}
+.copy:hover{background:var(--card)}
+
+/* faq */
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-top:10px}
+summary{cursor:pointer;font-weight:700;font-family:'Rubik'}
+details p{margin-top:10px;color:var(--mut)}
+
+/* install */
+.install{background:linear-gradient(135deg,var(--card),#10331d);border:1px solid var(--lime);border-radius:26px;padding:clamp(24px,5vw,48px);text-align:center}
+.install .cta{justify-content:center;margin-top:22px}
+.note{margin-top:14px;font-size:.9rem;color:var(--mut)}
+footer{border-top:1px solid var(--line);padding-block:28px;color:var(--mut);font-size:.9rem;text-align:center}
+
+
+/* studio */
+.studio-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:20px;margin-top:34px;align-items:start}
+@media(max-width:860px){.studio-grid{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.panel h3{font-size:1.1rem;margin-bottom:10px;display:flex;gap:10px;align-items:center}
+.panel h3 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--lime);color:#06120b;font-size:.9rem}
+.panel+.panel{margin-top:14px}
+.zone{display:block;border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--mut);cursor:pointer;transition:.15s}
+.zone:hover,.zone.over,.zone:focus-within{border-color:var(--lime);color:var(--lime);background:rgba(198,255,61,.05)}
+.zone input{position:absolute;opacity:0;width:1px;height:1px}
+.zone b{color:var(--white);display:block;font-family:'Rubik';margin-bottom:2px}
+#clipList{list-style:none;margin-top:10px;display:grid;gap:6px}
+#clipList li{display:flex;gap:10px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:.9rem}
+#clipList li.bad{border-color:#a8321f}
+#clipList .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:start}
+#clipList .mt{color:var(--mut);font-size:.8rem;white-space:nowrap}
+#clipList .rm{background:none;border:0;color:var(--mut);font-size:1.3rem;cursor:pointer;line-height:1}
+#clipList .rm:hover{color:#ff6b5a}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
+@media(max-width:520px){.opts{grid-template-columns:1fr}}
+.opts label{display:flex;gap:8px;align-items:center;font-size:.95rem;color:#cfe3d3}
+.opts .full{grid-column:1/-1}
+select,input[type=text]{background:var(--bg2);color:var(--white);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;width:100%}
+input[type=checkbox]{accent-color:var(--lime);width:18px;height:18px}
+.fld{display:grid;gap:4px;font-size:.9rem;color:var(--mut)}
+.stage-wrap{position:sticky;top:76px}
+.stage-box{display:flex;justify-content:center}
+#stage{width:min(260px,70vw);aspect-ratio:9/16;border-radius:26px;border:3px solid var(--lime);background:#000;box-shadow:0 0 0 8px var(--bg2)}
+#status{min-height:1.6em;margin-top:16px;text-align:center;color:var(--mut);font-size:.95rem}
+#status[data-kind=ok]{color:var(--lime)}
+#status[data-kind=warn]{color:#ffd166}
+#status[data-kind=err]{color:#ff6b5a}
+.barwrap{height:8px;background:var(--bg2);border-radius:9px;margin-top:10px;overflow:hidden}
+#bar{height:100%;width:0;background:var(--lime)}
+#barTxt{text-align:center;font-size:.8rem;color:var(--mut);min-height:1.2em;margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;text-align:center}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stats div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 6px}
+.stats b{display:block;font-family:'Rubik';font-size:1.3rem;color:var(--lime)}
+.stats span{font-size:.8rem;color:var(--mut)}
+#stl{width:100%;height:100px;display:block;cursor:crosshair;direction:ltr;background:var(--bg2);border-radius:12px}
+input[type=range]{width:100%;accent-color:var(--lime);margin-top:12px;direction:ltr}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+#resultBox video{width:min(300px,80vw);aspect-ratio:9/16;border-radius:18px;background:#000;display:block;margin:0 auto 12px;border:2px solid var(--lime)}
+.small{font-size:.85rem;color:var(--mut)}
+.privacy{display:flex;gap:10px;align-items:flex-start;background:rgba(198,255,61,.07);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-top:18px;font-size:.92rem;color:#cfe3d3}
+
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav aria-label="ניווט ראשי">
+  <div class="wrap">
+    <a class="logo" href="#top">FOOTBALL <b>EDIT</b> MAKER</a>
+    <ul>
+      <li><a href="#studio">סטודיו</a></li>
+      <li><a href="#how">איך זה עובד</a></li>
+      <li><a href="#fx">אפקטים</a></li>
+      <li><a href="#io">מה צריך</a></li>
+      <li><a href="#faq">שאלות</a></li>
+      <li><a href="#get">להתקנה</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="pitch" aria-hidden="true"></div>
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">סקיל ל-Claude</span>
+      <h1>קליפים + שיר.<br><em>אדיט על הביט.</em></h1>
+      <p class="lead">מעלים כמה קליפים של שחקן, קבוצה או מומנט ושיר אחד. מנתחים את הקצב, מוצאים את הדרופ וחותכים אדיט אנכי 9:16 מוכן לטיקטוק, Reels ו-Shorts. אפשר ישר כאן באתר, בלי להתקין כלום, או עם הסקיל ב-Claude.</p>
+      <div class="cta">
+        <a class="btn" href="#studio">ערוך אדיט עכשיו</a>
+        <a class="btn ghost" href="#get">להוריד את הסקיל</a>
+      </div>
+      <div class="chips" aria-label="תכונות">
+        <span class="chip">סנכרון לביט</span><span class="chip">זיהוי דרופ</span><span class="chip">זום פאנץ'</span><span class="chip">פלאשים</span><span class="chip">סלואו-מושן</span><span class="chip"><bdi dir="ltr">1080×1920</bdi></span>
+      </div>
+    </div>
+    <div class="phone-wrap">
+      <div class="phone" id="phone" role="img" aria-label="הדגמה מונפשת של אדיט: חיתוכים שנופלים על הביט">
+        <div class="notch"></div>
+        <div class="scene" id="scene"><span class="big" id="big">1</span><span class="tag" id="tag">קליפ 1</span></div>
+        <div class="vignette"></div>
+        <div class="flash" id="flash"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="tl">
+      <div class="tl-head"><span>הדגמה: ציר הזמן של אדיט <b>(איור, לא שיר אמיתי)</b></span><span id="tlinfo">לפני הדרופ: חיתוך כל 2 ביטים</span></div>
+      <div class="tl-canvas"><canvas id="tl" aria-hidden="true"></canvas></div>
+      <div class="legend">
+        <span><i style="background:#8fae98"></i>ביט</span>
+        <span><i style="background:var(--lime)"></i>חיתוך</span>
+        <span><i style="background:#fff"></i>הדרופ</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section id="studio" style="background:var(--bg2)">
+  <div class="wrap">
+    <span class="eyebrow">סטודיו</span>
+    <h2>ערוך אדיט כאן, בלי להתקין כלום</h2>
+    <p class="sub">מעלים קליפים ושיר, האתר מזהה ביט ודרופ וחותך אדיט 9:16. הכול קורה בדפדפן שלך.</p>
+    <div class="privacy"><span aria-hidden="true">🔒</span><span>הקבצים לא עולים לשום שרת, הכול נשאר במכשיר שלך. להשתמש רק בקליפים ובשיר שיש לך זכות להשתמש בהם.</span></div>
+
+    <div class="studio-grid">
+      <div>
+        <div class="panel">
+          <h3><span class="n">1</span> קליפים (2 ומעלה)</h3>
+          <label class="zone" id="dropzone"><input type="file" id="clips" accept="video/*,.mp4,.mov,.webm,.m4v" multiple>
+            <b>גרור לכאן או לחץ לבחירה</b>mp4, mov או webm. עד 8 קליפים.</label>
+          <ul id="clipList" aria-live="polite"></ul>
+        </div>
+        <div class="panel">
+          <h3><span class="n">2</span> שיר</h3>
+          <label class="zone" id="songzone"><input type="file" id="song" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg">
+            <b>גרור לכאן או לחץ לבחירה</b><span id="songName">לא נבחר שיר</span></label>
+        </div>
+        <div class="panel">
+          <h3><span class="n">3</span> הגדרות</h3>
+          <div class="opts">
+            <label class="fld">אורך האדיט
+              <select id="optLen"><option value="15">15 שניות</option><option value="20" selected>20 שניות</option><option value="30">30 שניות</option></select></label>
+            <label class="fld">איכות
+              <select id="optQ"><option value="720" selected>720p (מהיר ויציב)</option><option value="1080">1080p (איכות גבוהה)</option></select></label>
+            <label><input type="checkbox" id="fxFlash" checked> פלאש</label>
+            <label><input type="checkbox" id="fxZoom" checked> זום פאנץ'</label>
+            <label><input type="checkbox" id="fxShake" checked> רעידה בדרופ</label>
+            <label><input type="checkbox" id="fxSlow" checked> האטה לפני הדרופ</label>
+            <label><input type="checkbox" id="fxColor" checked> צבעים ווינייטה</label>
+            <label><input type="checkbox" id="optFill"> חיתוך למרכז (בלי רקע מטושטש)</label>
+            <label class="fld full">כיתוב (אופציונלי)<input type="text" id="optName" maxlength="30" placeholder="למשל: MESSI"></label>
+          </div>
+          <div class="row">
+            <button class="btn" id="analyzeBtn" type="button" disabled>נתח ותכנן</button>
+            <span class="small" id="hint">צריך לפחות 2 קליפים תקינים ושיר.</span>
+          </div>
+        </div>
+        <div class="panel" id="analysis" hidden>
+          <h3><span class="n">4</span> התוכנית</h3>
+          <div class="stats">
+            <div><b id="stBpm">-</b><span>BPM</span></div>
+            <div><b id="stDrop">-</b><span>הדרופ</span></div>
+            <div><b id="stCuts">-</b><span>קטעים</span></div>
+            <div><b id="stLen">-</b><span>אורך</span></div>
+          </div>
+          <canvas id="stl" aria-label="צורת הגל של השיר עם החיתוכים והדרופ"></canvas>
+          <input type="range" id="dropRange" aria-label="מיקום הדרופ בשיר" min="0" max="100" step="0.01" value="0">
+          <p class="small" style="margin-top:8px">הזיהוי הוא הערכה. אם הדרופ לא במקום הנכון, הזז את המחוון או לחץ על הציר. <span id="stRep"></span></p>
+          <div class="row">
+            <button class="btn" id="renderBtn" type="button">צור אדיט</button>
+            <button class="btn ghost" id="cancelBtn" type="button" hidden>בטל</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-wrap">
+        <div class="stage-box"><canvas id="stage" width="360" height="640" role="img" aria-label="תצוגת הרינדור"></canvas></div>
+        <div class="barwrap"><div id="bar"></div></div>
+        <div id="barTxt"></div>
+        <div id="status" role="status" aria-live="polite">מעלים קליפים ושיר כדי להתחיל.</div>
+        <div class="panel" id="resultBox" hidden style="text-align:center;margin-top:14px">
+          <video id="result" controls playsinline></video>
+          <div class="small" id="resultMeta"></div>
+          <div class="row" style="justify-content:center"><a class="btn" id="download" href="#" download>הורד את האדיט</a></div>
+          <p class="small" id="webmNote" hidden style="margin-top:10px">הדפדפן הזה מייצא WebM. אם האפליקציה שאתה מעלה אליה לא מקבלת אותו, אפשר להמיר ל-MP4 או לייצא עם הסקיל ב-Claude.</p>
+        </div>
+      </div>
+    </div>
+    <p class="small" style="margin-top:20px">הרינדור רץ בזמן אמת: אדיט של 20 שניות לוקח בערך 20 שניות. צריך להשאיר את הלשונית פתוחה ובחזית. בסקיל עם Claude הקידוד נעשה עם FFmpeg ולא תלוי בזמן אמת, ואפשר לבקש שינויים בשיחה.</p>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <span class="eyebrow">איך זה עובד</span>
+    <h2>מהקבצים לאדיט, בלי לפתוח תוכנת עריכה</h2>
+    <p class="sub">הכול רץ על FFmpeg ופייתון. Claude עובד על עותקים ולא נוגע בקבצים המקוריים שלך.</p>
+    <div class="steps">
+      <div class="step"><h3>בדיקת קבצים</h3><p>בודק כל קליפ עם <code>ffprobe</code>: אורך, רזולוציה ו-fps, ומדווח אם יש קליפ פגום.</p></div>
+      <div class="step"><h3>ניתוח השיר</h3><p>מוצא את הביטים ואת הדרופ לפי קפיצת האנרגיה החזקה ביותר, וחותך את השיר מכמה ביטים לפניו.</p></div>
+      <div class="step"><h3>תכנון ציר זמן</h3><p>חיתוכים איטיים לפני הדרופ, מהירים אחריו, והקטעים החזקים ביותר בדיוק ברגע הנכון. בלי לחזור על אותו קטע.</p></div>
+      <div class="step"><h3>המרה ל-9:16</h3><p>רקע מטושטש של אותו קליפ וקליפ חד בחזית, או חיתוך למרכז כשהפעולה שם.</p></div>
+      <div class="step"><h3>אפקטים</h3><p>פלאש, זום, רעידה והאטה, בצורה מושכלת ולא על כל חיתוך.</p></div>
+      <div class="step"><h3>הרכבה וייצוא</h3><p>H.264 באיכות גבוהה, שמע AAC, 30fps, ובדיקת פריימים לפני שהקובץ מגיע אליך.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="fx" style="background:var(--bg2)">
+  <div class="wrap">
+    <span class="eyebrow">אפקטים</span>
+    <h2>כל מה שהופך קליפים לאדיט</h2>
+    <p class="sub">האפקטים מתחזקים את הרגעים החשובים. כשיש יותר מדי מהם, האדיט נראה רועש.</p>
+    <div class="fx">
+      <div class="fx-card"><div class="ic" aria-hidden="true">⚡</div><h3>פלאש לבן</h3><p>2-3 פריימים על הדרופ ועל חיתוכים חזקים.</p></div>
+      <div class="fx-card"><div class="ic" aria-hidden="true">🔍</div><h3>זום פאנץ'</h3><p>קפיצה קלה עד 110% על הביט, שנותנת תחושת אימפקט.</p></div>
+      <div class="fx-card"><div class="ic" aria-hidden="true">📳</div><h3>רעידה</h3><p>תזוזה קטנה על הדרופ, כדי שהרגע ירגיש חזק.</p></div>
+      <div class="fx-card"><div class="ic" aria-hidden="true">🐢</div><h3>סלואו-מושן</h3><p>האטה של 0.4x-0.5x לשנייה אחת על הרגע הכי חזק, וחזרה למהירות.</p></div>
+      <div class="fx-card"><div class="ic" aria-hidden="true">🎨</div><h3>צבעים</h3><p>קונטרסט וסטורציה קלים, ואפשר גם וינייטה.</p></div>
+      <div class="fx-card"><div class="ic" aria-hidden="true">🔤</div><h3>טקסט (אופציונלי)</h3><p>שם שחקן או כיתוב קצר בפונט נקי, רק אם ביקשת.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="io">
+  <div class="wrap">
+    <span class="eyebrow">מה צריך</span>
+    <h2>מה נכנס ומה יוצא</h2>
+    <div class="io">
+      <div>
+        <h3>מה אתה מעלה</h3>
+        <ul>
+          <li>2 קליפים ומעלה (mp4 או mov)</li>
+          <li>שיר אחד (mp3, wav או m4a)</li>
+          <li>אופציונלי: שם השחקן, אורך רצוי וחלק מהשיר</li>
+        </ul>
+      </div>
+      <div>
+        <h3>מה אתה מקבל</h3>
+        <ul>
+          <li>קובץ mp4 אנכי <bdi dir="ltr">1080×1920</bdi></li>
+          <li>אורך ברירת מחדל: 15-30 שניות</li>
+          <li>שורה אחת על החלק שנבחר מהשיר ומה בוצע</li>
+          <li>הצעה אחת לשיפור</li>
+        </ul>
+      </div>
+    </div>
+    <div class="prompt">
+      <small>דוגמה לבקשה (אחרי שמעלים קליפים ושיר)</small>
+      <p id="ptext">תעשה לי אדיט של [שם השחקן] מהקליפים האלה, על הדרופ של השיר, 20 שניות.</p>
+      <button class="copy" id="copy" type="button">העתק</button>
+    </div>
+  </div>
+</section>
+
+<section id="faq" style="background:var(--bg2)">
+  <div class="wrap">
+    <span class="eyebrow">שאלות</span>
+    <h2>שאלות נפוצות</h2>
+    <details><summary>הסטודיו באתר והסקיל, מה ההבדל?</summary><p>שניהם עושים אותו דבר: חיתוך על הביט, פלאשים, זום, רעידה והאטה. הסטודיו רץ בדפדפן, בלי התקנה ובלי חשבון. הסקיל רץ ב-Claude עם FFmpeg, מקודד בלי תלות בזמן אמת ומאפשר לבקש שינויים בשיחה.</p></details>
+    <details><summary>איזה שיר ואילו קליפים אפשר להשתמש?</summary><p>רק קבצים שאתה מעלה בעצמך. הסקיל והסטודיו לא מורידים קליפים או שירים מהרשת, ולכן כדאי לוודא שיש לך זכות להשתמש בהם.</p></details>
+    <details><summary>מה קורה אם אין שיר?</summary><p>Claude יבקש ממך שיר. הוא לא ממציא שיר במקומך.</p></details>
+    <details><summary>הקבצים המקוריים שלי משתנים?</summary><p>לא. העבודה נעשית על עותקים.</p></details>
+    <details><summary>איזה כלים צריך להתקין?</summary><p>FFmpeg ופייתון עם librosa. אם הם חסרים בסביבה, Claude מתקין אותם לפני שהוא מתחיל.</p></details>
+    <details><summary>הקצב בשיר לא ברור, מה עושים?</summary><p>במקרה כזה הסקיל חותך כל חצי ביט, כדי שהחיתוכים עדיין ירגישו מסונכרנים.</p></details>
+  </div>
+</section>
+
+<section id="get">
+  <div class="wrap">
+    <div class="install">
+      <span class="eyebrow">להתקנה</span>
+      <h2>מוכן לאדיט הראשון?</h2>
+      <p class="sub" style="margin-inline:auto">מורידים את הסקיל מ-GitHub, מוסיפים אותו ל-Claude ומעלים קליפים ושיר.</p>
+      <div class="cta">
+        <a class="btn" id="repo" href="#get" aria-disabled="true">הסקיל ב-GitHub</a>
+      </div>
+      <p class="note" id="repoNote">הקישור ל-GitHub יתווסף כאן ברגע שהריפו של הסקיל מוכן.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Football Edit Maker · סקיל ל-Claude · נבנה על ידי שי</div>
+</footer>
+
+<script src="studio.js" defer></script>
+<script>
+// ===== הגדרות =====
+// להדביק כאן את הקישור לריפו של הסקיל ב-GitHub:
+const REPO_URL = "https://github.com/sg3r3seg/Skill-edit-football-videos";
+
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // repo button
+  var repo = document.getElementById('repo');
+  if (REPO_URL) {
+    repo.href = REPO_URL; repo.target = "_blank"; repo.rel = "noopener";
+    repo.removeAttribute('aria-disabled');
+    document.getElementById('repoNote').textContent = "הקוד פתוח ב-GitHub.";
+  } else {
+    repo.addEventListener('click', function(e){ e.preventDefault(); });
+  }
+
+  // copy prompt
+  document.getElementById('copy').addEventListener('click', function(){
+    var b = this, t = document.getElementById('ptext').textContent;
+    var done = function(){ b.textContent = 'הועתק'; setTimeout(function(){ b.textContent = 'העתק'; }, 1500); };
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, done); else done();
+  });
+
+  // ===== הדגמה =====
+  var BPM = 120, beat = 60/BPM;           // 0.5s
+  var DROP_BEAT = 16, TOTAL_BEATS = 32;
+  var cuts = [];                          // beat indexes
+  for (var i = 0; i < DROP_BEAT; i += 2) cuts.push(i);
+  for (var j = DROP_BEAT; j < TOTAL_BEATS; j += 1) cuts.push(j);
+  var colors = ['#1a7f3c','#0d4f8c','#a8321f','#6b2fa0','#b07d0a','#0b7a75'];
+  var labels = ['שער','דריבל','שער','חגיגה','בישול','סייב'];
+
+  var phone = document.getElementById('phone'), scene = document.getElementById('scene'),
+      big = document.getElementById('big'), tag = document.getElementById('tag'),
+      flash = document.getElementById('flash'), info = document.getElementById('tlinfo');
+
+  var cv = document.getElementById('tl'), ctx = cv.getContext('2d');
+  var W, H, bars = [];
+  function seed(n){ var s = n; return function(){ s = (s*16807)%2147483647; return s/2147483647; }; }
+  function resize(){
+    var r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+    W = cv.width = r.width*d; H = cv.height = r.height*d; draw(0);
+  }
+  var rnd = seed(7);
+  for (var k = 0; k < 160; k++){
+    var pos = k/160*TOTAL_BEATS, base = pos < DROP_BEAT ? .28 : .7;
+    bars.push(Math.min(1, base*(.55 + rnd()*.8) * (1 + .5*Math.max(0, 1 - ((pos % 1) * 3)))));
+  }
+
+  function draw(t){
+    ctx.clearRect(0,0,W,H);
+    var total = TOTAL_BEATS*beat, x = function(sec){ return sec/total*W; };
+    // waveform
+    var bw = W/bars.length;
+    for (var i = 0; i < bars.length; i++){
+      var h = bars[i]*H*.8, past = (i/bars.length*total) < t;
+      ctx.fillStyle = past ? '#c6ff3d' : '#2b5a3a';
+      ctx.fillRect(i*bw+1, (H-h)/2, Math.max(1,bw-2), h);
+    }
+    // beat ticks
+    ctx.fillStyle = '#8fae98';
+    for (var b = 0; b <= TOTAL_BEATS; b++) ctx.fillRect(x(b*beat), H-10, 1.5, 10);
+    // cuts
+    ctx.fillStyle = '#c6ff3d';
+    cuts.forEach(function(c){ ctx.fillRect(x(c*beat)-1, 0, 2, 16); });
+    // drop
+    ctx.fillStyle = '#fff'; ctx.fillRect(x(DROP_BEAT*beat)-2, 0, 4, H);
+    ctx.font = (12*(W/600>1?1:1.4))+'px sans-serif'; ctx.fillText('DROP', x(DROP_BEAT*beat)+8, 28);
+    // playhead
+    ctx.fillStyle = '#fff'; ctx.fillRect(x(t)-1, 0, 2, H);
+  }
+
+  var lastCut = -1, start = null, loopLen = TOTAL_BEATS*beat + 1;
+  function setScene(ci){
+    big.textContent = (ci % 6) + 1;
+    scene.style.background = 'linear-gradient(160deg,'+colors[ci%6]+',#000 120%)';
+    tag.textContent = labels[ci%6];
+  }
+  function punch(strong){
+    if (reduce) return;
+    scene.style.transition = 'none'; scene.style.transform = 'scale(' + (strong?1.14:1.08) + ')';
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      scene.style.transition = 'transform .25s ease-out'; scene.style.transform = 'scale(1)'; }); });
+  }
+  function doFlash(){
+    if (reduce) return;
+    flash.style.transition = 'none'; flash.style.opacity = .9;
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      flash.style.transition = 'opacity .18s'; flash.style.opacity = 0; }); });
+  }
+
+  function frame(ts){
+    if (start === null) start = ts;
+    var t = ((ts-start)/1000) % loopLen;
+    if (t > TOTAL_BEATS*beat){ draw(TOTAL_BEATS*beat); lastCut = -1; requestAnimationFrame(frame); return; }
+    var bi = Math.floor(t/beat);
+    var ci = -1;
+    for (var i = 0; i < cuts.length; i++) if (cuts[i] <= bi) ci = i;
+    if (ci !== lastCut){
+      lastCut = ci; setScene(ci);
+      var isDrop = cuts[ci] === DROP_BEAT;
+      punch(isDrop);
+      if (isDrop){ doFlash(); if(!reduce){ phone.classList.remove('shake'); void phone.offsetWidth; phone.classList.add('shake'); } }
+      else if (cuts[ci] > DROP_BEAT && cuts[ci] % 4 === 0) doFlash();
+      info.textContent = cuts[ci] < DROP_BEAT ? 'לפני הדרופ: חיתוך כל 2 ביטים' : 'אחרי הדרופ: חיתוך על כל ביט';
+    }
+    draw(t);
+    requestAnimationFrame(frame);
+  }
+
+  window.addEventListener('resize', resize);
+  resize(); setScene(0);
+  if (reduce){ draw(DROP_BEAT*beat); info.textContent = 'הדגמה סטטית'; }
+  else requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
